@@ -90,7 +90,8 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
     if(null=="none"){
       null_model <- gam(boot_y~cb_dlm+design2,
                         paraPen = list(cb_dlm = penalty), 
-                        method = method)
+                        method = method,
+                        family = family)
     }else{
       null_model <- dlim(y = boot_y, 
                          x = x,
@@ -99,7 +100,8 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
                          df_m = df_m,
                          df_l = df_l,
                          penalize = TRUE,
-                         model_type = null)$fit
+                         model_type = null,
+                         family = family)$fit
     }
     
     full_model <- dlim(y = boot_y, 
