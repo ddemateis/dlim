@@ -6,7 +6,7 @@
 #' @import splines 
 #' @import dlnm
 #' @param object an object of class "\code{dlim}" 
-#' @param newdata a vector of new modifier values for prediction (class "\code{numeric}")
+#' @param newdata a vector of new modifier values for prediction (class "\code{numeric}"). Values outside the range of the modifiers used to fit the model give a warning, because estimates there are extrapolated
 #' @param type Type of prediction. "DLF" for the estimated distributed lag functions, "CE" for cumulative effects, "response" for fitted values, or any combination of these in a vector (class "\code{character}")
 #' @param conf.level The confidence level (class "\code{numeric}")
 #' @param ... additional arguments affecting the predictions produced
@@ -35,12 +35,21 @@ predict.dlim <- function(object, newdata=NULL, type=c("DLF","CE", "response"), c
 
   m <- length(modifiers)
 
+  #warn if predicting outside the range of the modifiers used to fit the model
+  mod_range <- range(object$modifiers, na.rm = TRUE)
+  n_out <- sum(modifiers < mod_range[1] | modifiers > mod_range[2], na.rm = TRUE)
+  if(n_out > 0){
+    warning(n_out, " of the new modifier values are outside the range of the fitted modifiers (",
+            signif(mod_range[1], 4), " to ", signif(mod_range[2], 4),
+            "). Estimates there are extrapolated and may be unreliable.", call. = FALSE)
+  }
+
   est_dlim <- list()
 
   #reconstruct B_mod for given modifiers
   if(attr(object,"model_type")=="nonlinear"){
     if(class(cb$B_mod)[1]=="ps"){
-      B_mod <- ps(modifiers, knots=attr(cb$B_mod,"knots"),intercept = TRUE)#mxdf_m
+      B_mod <- suppressWarnings(ps(modifiers, knots=attr(cb$B_mod,"knots"),intercept = TRUE))#mxdf_m
     }else if(class(cb$B_mod)[1]=="cr"){
       B_mod <- cr(modifiers, knots=attr(cb$B_mod,"knots"),intercept = TRUE)#mxdf_m
     }else{

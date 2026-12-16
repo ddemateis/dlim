@@ -74,7 +74,7 @@ cross_basis <- function(x,M,L=NULL,argmod=list(),arglag=list(), model_type="nonl
   }
 
   #create penalty argument for model if penalizing
-  if((argmod$fun=="ps" | argmod$fun=="cr") & (arglag$fun=="ps" | argmod$fun=="cr")){
+  if((argmod$fun=="ps" | argmod$fun=="cr") & (arglag$fun=="ps" | arglag$fun=="cr")){
 
     #the S attribute is t(D_2) %*% D_2, where D_2 is second order difference matrix. See Gasparini 2017
 

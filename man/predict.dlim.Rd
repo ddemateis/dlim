@@ -15,7 +15,7 @@
 \arguments{
 \item{object}{an object of class "\code{dlim}"}
 
-\item{newdata}{a vector of new modifier values for prediction (class "\code{numeric}")}
+\item{newdata}{a vector of new modifier values for prediction (class "\code{numeric}"). Values outside the range of the modifiers used to fit the model give a warning, because estimates there are extrapolated}
 
 \item{type}{Type of prediction. "DLF" for the estimated distributed lag functions, "CE" for cumulative effects, "response" for fitted values, or any combination of these in a vector (class "\code{character}")}
 
