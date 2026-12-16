@@ -7,7 +7,7 @@
 model_comparison(fit, null = "none", x, B, conf.level = 0.95)
 }
 \arguments{
-\item{fit}{dlim object (must be fit with REML)}
+\item{fit}{dlim object (must be fit with REML and without random intercepts, i.e., \code{ID = NULL})}
 
 \item{null}{specify the type of interaction in the null model, "none" for no interaction (standard DLM), "linear" for linear interaction (DLIM-linear), or "quadratic" for quadratic interaction}
 

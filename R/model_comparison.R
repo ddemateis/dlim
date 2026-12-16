@@ -9,7 +9,7 @@
 #' @importFrom stats logLik
 #' @importFrom stats quantile
 #' @importFrom lifecycle deprecate_warn
-#' @param fit dlim object (must be fit with REML)
+#' @param fit dlim object (must be fit with REML and without random intercepts, i.e., \code{ID = NULL})
 #' @param null specify the type of interaction in the null model, "none" for no interaction (standard DLM), "linear" for linear interaction (DLIM-linear), or "quadratic" for quadratic interaction
 #' @param x exposure
 #' @param B number of bootstrap samples
@@ -26,13 +26,18 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
   #make sure family is supported
   family <- fit$fit$family$family
   if(!(family=="gaussian" | family=="poisson")){
-    stop("family not supported. Only Gaussian and Poisson currently supported")
+    stop("Family not supported. Only Gaussian and Poisson currently supported")
   }
   
   #make sure method is supported
   method <- fit$fit$method
   if(method != "REML"){
-    stop("method not supported. Only REML is currently supported")
+    stop("Method not supported. Only REML is currently supported")
+  }
+  
+  #make sure model does not include random intercepts
+  if(any(sapply(fit$fit$smooth, inherits, "random.effect"))){
+    stop("Method not supported. Model comparison does not work for mixed models with random intercepts")
   }
   
   #get info from dlim object
