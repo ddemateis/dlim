@@ -40,6 +40,7 @@ sim_dlim <- function(data, df_m, df_l, penalize=TRUE, pen_fn = "ps", mod_args=NU
                 df_m = df_m,
                 df_l = df_l,
                 penalize=penalize,
+                pen_fn = pen_fn,
                 model_type=model_type,
                 mod_args = mod_args,
                 lag_args = lag_args,
