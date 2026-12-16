@@ -134,10 +134,10 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
     if(plot_by=="modifier"){
 
       colnames(df_time_pts)[which(colnames(df_time_pts)=="Modifiers")] <- mod_name
-      ggplot(df_time_pts, aes_string(x="Time",y="Effect", color="Model", fill = "Model")) +
+      ggplot(df_time_pts, aes(x=.data$Time,y=.data$Effect, color=.data$Model, fill=.data$Model)) +
         facet_wrap(mod_name, ncol = 3, labeller = label_both) +
         geom_hline(yintercept = ref_line)+
-        geom_ribbon(aes_string(ymin="LB", ymax="UB"), alpha=0.2, color=NA)+
+        geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB), alpha=0.2, color=NA)+
         geom_line()+
         xlab("Time") +
         ylab("Effect") +
@@ -147,10 +147,10 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
 
     }else if(plot_by=="time"){
 
-      ggplot(df_time_pts, aes_string(x="Modifiers",y="Effect", color="Model", fill="Model")) +
+      ggplot(df_time_pts, aes(x=.data$Modifiers,y=.data$Effect, color=.data$Model, fill=.data$Model)) +
         facet_wrap(vars(.data$Time), ncol = 3, labeller = label_both) +
         geom_hline(yintercept = ref_line) +
-        geom_ribbon(aes_string(ymin="LB", ymax="UB"),alpha=0.2, color=FALSE)+
+        geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB),alpha=0.2, color=NA)+
         geom_line()+
         xlab(ifelse(is.null(mod_name), "Modifier", mod_name)) +
         ylab("Effect") +
@@ -178,9 +178,9 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
 
     if(plot_by=="modifier"){
       colnames(df_time_pts)[which(colnames(df_time_pts)=="Modifiers")] <- mod_name
-      ggplot(df_time_pts, aes_string(x="Time",y="Effect")) +
+      ggplot(df_time_pts, aes(x=.data$Time,y=.data$Effect)) +
         geom_hline(yintercept = ref_line)+
-        geom_ribbon(aes_string(ymin="LB", ymax="UB"), alpha=0.5, color=FALSE)+
+        geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB), alpha=0.5, color=NA)+
         geom_line()+
         facet_wrap(mod_name, ncol = 3, labeller = label_both) +
         xlab("Time") +
@@ -189,9 +189,9 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
         scale_fill_viridis(discrete=TRUE, begin = 0.6, end = 0) +
         scale_color_viridis(discrete=TRUE, begin = 0.6, end = 0)
     }else if(plot_by=="time"){
-      ggplot(df_time_pts, aes_string(x="Modifiers",y="Effect")) +
+      ggplot(df_time_pts, aes(x=.data$Modifiers,y=.data$Effect)) +
         geom_hline(yintercept = 0)+
-        geom_ribbon(aes_string(ymin="LB", ymax="UB"),alpha=0.5, color=FALSE)+
+        geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB),alpha=0.5, color=NA)+
         geom_line()+
         facet_wrap(vars(.data$Time), ncol = 3, labeller = label_both) +
         xlab(ifelse(is.null(mod_name), "Modifier", mod_name)) +
