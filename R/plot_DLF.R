@@ -62,18 +62,22 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
   }
   
   #make time_pts the index of exposure_time corresponding to subset
+  if(!all(time_pts %in% exposure_time)){
+    stop("All values of time_pts must be in exposure_time.")
+  }
   time_pts_idx <- which(exposure_time %in% time_pts)
+  time_pts <- exposure_time[time_pts_idx] #same order as time_pts_idx so labels match estimates
 
   #set up dataframe with DLIM estimates
-  est_dlf <- model_pred$est_dlim$betas[,time_pts_idx] #modifiers x time_pts
+  est_dlf <- model_pred$est_dlim$betas[,time_pts_idx, drop = FALSE] #modifiers x time_pts
   colnames(est_dlf) <- time_pts
   rownames(est_dlf) <- new_modifiers
 
-  est_lb <- model_pred$est_dlim$LB[,time_pts_idx] #modifiers x time_pts
+  est_lb <- model_pred$est_dlim$LB[,time_pts_idx, drop = FALSE] #modifiers x time_pts
   colnames(est_lb) <- time_pts
   rownames(est_lb) <- new_modifiers
 
-  est_ub <- model_pred$est_dlim$UB[,time_pts_idx] #modifiers x time_pts
+  est_ub <- model_pred$est_dlim$UB[,time_pts_idx, drop = FALSE] #modifiers x time_pts
   colnames(est_ub) <- time_pts
   rownames(est_ub) <- new_modifiers
 
