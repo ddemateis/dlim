@@ -56,6 +56,7 @@ This function returns a list that is an object of class "\code{dlim}" with the f
 \item{fit}{model object (class "\code{lm}", "\code{glm}", "\code{gam}")}
 \item{modifiers}{modifying values (class "\code{numeric}")}
 \item{call}{model call}
+\item{settings}{arguments used to fit the model, including any passed through \code{...}, so the model can be refit by \code{model_comparison} (class "\code{list}")}
 }
 \description{
 Fit distributed lag interaction model

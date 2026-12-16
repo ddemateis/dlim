@@ -30,6 +30,7 @@
 #' \item{fit}{model object (class "\code{lm}", "\code{glm}", "\code{gam}")}
 #' \item{modifiers}{modifying values (class "\code{numeric}")}
 #' \item{call}{model call}
+#' \item{settings}{arguments used to fit the model, including any passed through \code{...}, so the model can be refit by \code{model_comparison} (class "\code{list}")}
 
 dlim <- function(y, x, modifiers, z=NULL, df_m=NULL, df_l, 
                  penalize=TRUE, pen_fn = "ps", mod_args=NULL, 
@@ -81,7 +82,12 @@ dlim <- function(y, x, modifiers, z=NULL, df_m=NULL, df_l,
     model <- do.call(fit_fn,list(formula=y~0+CB+Z, ...))
   }
 
-  results <- list("cb" = cb, "fit" = model, "modifiers" = modifiers, call = match.call())
+  #store the arguments used to fit the model so model_comparison() can refit it
+  settings <- list(df_m = df_m, df_l = df_l, penalize = penalize, pen_fn = pen_fn,
+                   mod_args = mod_args, lag_args = lag_args, fit_fn = fit_fn,
+                   model_type = model_type, dots = list(...))
+
+  results <- list("cb" = cb, "fit" = model, "modifiers" = modifiers, call = match.call(), settings = settings)
 
   class(results) <- "dlim"
 

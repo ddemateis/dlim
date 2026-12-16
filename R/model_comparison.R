@@ -24,8 +24,8 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
   }
   
   #make sure family is supported
-  family <- fit$fit$family$family
-  if(!(family=="gaussian" | family=="poisson")){
+  family <- fit$fit$family #full family object, so non-default links are kept
+  if(!(family$family=="gaussian" | family$family=="poisson")){
     stop("Family not supported. Only Gaussian and Poisson currently supported")
   }
   
@@ -40,9 +40,11 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
     stop("Method not supported. Model comparison does not work for mixed models with random intercepts")
   }
   
-  #get info from dlim object
-  df_l <- fit$cb$df_l
-  df_m <- fit$cb$df_m
+  #get the arguments used to fit the dlim object
+  settings <- fit$settings
+  if(is.null(settings)){
+    stop("This dlim object does not store its fitting arguments. Refit the model with the current version of dlim() before using model_comparison()")
+  }
   model_type <- attr(fit, "model_type")
   y <- fit$fit$model$y
   
@@ -56,6 +58,22 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
   if(!is.null(omit)){
     x <- x[-omit, , drop = FALSE]
   }
+  
+  #arguments passed to the fitting function through ... (e.g., weights, offset),
+  #with rows dropped to match the fitted data
+  dots <- settings$dots
+  dots$family <- family
+  if(!is.null(omit)){
+    n_all <- nrow(fit$cb$cb)
+    dots <- lapply(dots, function(a){
+      if(is.atomic(a) && NROW(a) == n_all){
+        if(is.matrix(a)) a[-omit, , drop = FALSE] else a[-omit]
+      }else{
+        a
+      }
+    })
+  }
+  
   modifiers <- fit$fit$model$Z[,2]
   if(dim(fit$fit$model$Z)[2]>2){
     z <- fit$fit$model$Z[,3:ncol(fit$fit$model$Z)]
@@ -63,72 +81,67 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
     z <- NULL
   }
   
+  #refit a DLIM to a response, using the same arguments as the original fit
+  refit_dlim <- function(resp, type){
+    do.call(dlim, c(list(y = resp,
+                         x = x,
+                         z = z,
+                         modifiers = modifiers,
+                         df_m = settings$df_m,
+                         df_l = settings$df_l,
+                         penalize = TRUE,
+                         pen_fn = settings$pen_fn,
+                         mod_args = settings$mod_args,
+                         lag_args = settings$lag_args,
+                         fit_fn = settings$fit_fn,
+                         model_type = type),
+                    dots))$fit
+  }
+  
   #Step 1: fit initial null model
   if(null=="none"){
     cb_dlm <- crossbasis(x=x,
                          argvar=list(fun="lin"),
-                         arglag = list(fun="ps",
-                                       df=df_l))
+                         arglag = c(list(fun=settings$pen_fn,
+                                         df=settings$df_l),
+                                    settings$lag_args))
     penalty <- cbPen(cb_dlm)
     covariates <- as.data.frame(cbind(z, modifiers))
     design2 <- model.matrix(~ .,
                             model.frame(~ ., covariates, na.action=na.pass))
-    initial_null <- gam(y~cb_dlm+design2,
-                     paraPen = list(cb_dlm = penalty), 
-                     method = method,
-                     family = family)
+    #refit a standard DLM to a response, using the same arguments as the original fit
+    refit_dlm <- function(resp){
+      do.call(settings$fit_fn, c(list(formula = resp~cb_dlm+design2,
+                                      paraPen = list(cb_dlm = penalty),
+                                      method = method),
+                                 dots))
+    }
+    initial_null <- refit_dlm(y)
   }else{
-    null_model <- dlim(y = y, 
-                       x = x,
-                       z = z,
-                       modifiers = modifiers,
-                       df_m = df_m,
-                       df_l = df_l,
-                       penalize = TRUE,
-                       model_type = null,
-                       family = family)
-    initial_null <- null_model$fit
+    initial_null <- refit_dlim(y, null)
   }
   
   LLR <- c()
   for(i in 1:B){
     #Step 2: generate bootstrap sample using null model
-    if(family == "gaussian"){
-      res_sample <- sample(initial_null$residuals, 
-                           size = length(initial_null$residuals),
-                           replace = TRUE)
-      boot_y <- initial_null$fitted.values + res_sample
-    }else if(family == "poisson"){
+    if(family$family == "gaussian"){
+      #resample residuals standardized by the prior weights (all 1 if no weights)
+      w <- initial_null$prior.weights
+      res <- (initial_null$y - initial_null$fitted.values) * sqrt(w)
+      res_sample <- sample(res, size = length(res), replace = TRUE)
+      boot_y <- initial_null$fitted.values + res_sample / sqrt(w)
+    }else if(family$family == "poisson"){
       boot_y <- rpois(length(y), initial_null$fitted.values)
     }
     
     #Step 3: Calculate bootstrap likelihood ratio using sample in step 2
     if(null=="none"){
-      null_model <- gam(boot_y~cb_dlm+design2,
-                        paraPen = list(cb_dlm = penalty), 
-                        method = method,
-                        family = family)
+      null_model <- refit_dlm(boot_y)
     }else{
-      null_model <- dlim(y = boot_y, 
-                         x = x,
-                         z = z,
-                         modifiers = modifiers,
-                         df_m = df_m,
-                         df_l = df_l,
-                         penalize = TRUE,
-                         model_type = null,
-                         family = family)$fit
+      null_model <- refit_dlim(boot_y, null)
     }
     
-    full_model <- dlim(y = boot_y, 
-                       x = x,
-                       z = z,
-                       modifiers = modifiers,
-                       df_m = df_m,
-                       df_l = df_l,
-                       penalize = TRUE,
-                       model_type = model_type,
-                       family = family)$fit
+    full_model <- refit_dlim(boot_y, model_type)
     LLR[i] <- as.numeric(logLik(full_model) - logLik(null_model))
   }
   
