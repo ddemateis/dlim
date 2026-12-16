@@ -23,6 +23,7 @@
 #' @param fit_fn specify "gam" to use the \code{gam} function for data sets that are not very large, and specify "bam" to use the \code{bam} function for data sets that are very large. Default will fit using \code{gam}. (class "\code{character}")
 #' @param model_type "linear" for a DLIM with linear interaction (linear modifier basis), "quadratic" for a DLIM with quadratic interaction (quadratic modifier basis), "nonlinear" for a DLIM with non-linear interaction (spline modifier basis)
 #' @param ID group identifier for random intercept, only supported for penalized models 
+#' @param modmain \code{TRUE} (default) to include a linear main effect of the modifier in the model. \code{FALSE} to leave it out, for example to include a different form of the main effect, such as a natural spline of the modifier, as columns of \code{z} (class "\code{logical}")
 #' @param ... Other arguments to pass to model fitting function
 #' @example inst/examples/ex_dlim.R
 #' @return This function returns a list that is an object of class "\code{dlim}" with the following components
@@ -35,7 +36,7 @@
 dlim <- function(y, x, modifiers, z=NULL, df_m=NULL, df_l, 
                  penalize=TRUE, pen_fn = "ps", mod_args=NULL, 
                  lag_args=NULL, fit_fn="gam", model_type="nonlinear", 
-                 ID=NULL, ...){
+                 ID=NULL, modmain=TRUE, ...){
 
   if(model_type == "standard"){
     lifecycle::deprecate_warn("0.2.1", I("model_type = 'standard'"), I("model_type = 'nonlinear'"))
@@ -54,10 +55,12 @@ dlim <- function(y, x, modifiers, z=NULL, df_m=NULL, df_l,
   
   #set up design matrix for covariates and/or modifiers
   modifiers <- matrix(modifiers, ncol=1)
+  design1 <- data.frame(intercept=rep(1,length(modifiers)))
+  if(modmain){
+    design1 <- data.frame(design1, modifiers) #linear main effect of the modifier
+  }
   if(!is.null(z)){
-    design1 <- data.frame(intercept=rep(1,length(modifiers)), modifiers,z)
-  }else{
-    design1 <- data.frame(intercept= rep(1,length(modifiers)),modifiers)
+    design1 <- data.frame(design1, z)
   }
 
   #cross-basis
@@ -85,7 +88,7 @@ dlim <- function(y, x, modifiers, z=NULL, df_m=NULL, df_l,
   #store the arguments used to fit the model so model_comparison() can refit it
   settings <- list(df_m = df_m, df_l = df_l, penalize = penalize, pen_fn = pen_fn,
                    mod_args = mod_args, lag_args = lag_args, fit_fn = fit_fn,
-                   model_type = model_type, dots = list(...))
+                   model_type = model_type, modmain = modmain, dots = list(...))
 
   results <- list("cb" = cb, "fit" = model, "modifiers" = modifiers, call = match.call(), settings = settings)
 

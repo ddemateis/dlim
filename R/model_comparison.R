@@ -74,9 +74,19 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
     })
   }
   
-  modifiers <- fit$fit$model$Z[,2]
-  if(dim(fit$fit$model$Z)[2]>2){
-    z <- fit$fit$model$Z[,3:ncol(fit$fit$model$Z)]
+  #modifier values used in the fit
+  modifiers <- c(fit$modifiers)
+  if(!is.null(omit)){
+    modifiers <- modifiers[-omit]
+  }
+  
+  #covariates used in the fit: the columns of Z after the intercept and,
+  #if it was included, the linear main effect of the modifier
+  modmain <- if(is.null(settings$modmain)) TRUE else settings$modmain
+  Z_fit <- fit$fit$model$Z
+  first_z <- ifelse(modmain, 3, 2)
+  if(ncol(Z_fit) >= first_z){
+    z <- Z_fit[, first_z:ncol(Z_fit), drop = FALSE]
   }else{
     z <- NULL
   }
@@ -94,7 +104,8 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
                          mod_args = settings$mod_args,
                          lag_args = settings$lag_args,
                          fit_fn = settings$fit_fn,
-                         model_type = type),
+                         model_type = type,
+                         modmain = modmain),
                     dots))$fit
   }
   
@@ -106,9 +117,17 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
                                          df=settings$df_l),
                                     settings$lag_args))
     penalty <- cbPen(cb_dlm)
-    covariates <- as.data.frame(cbind(z, modifiers))
-    design2 <- model.matrix(~ .,
-                            model.frame(~ ., covariates, na.action=na.pass))
+    if(modmain){
+      covariates <- cbind(z, modifiers)
+    }else{
+      covariates <- z
+    }
+    if(is.null(covariates)){
+      design2 <- matrix(1, nrow = length(y), ncol = 1) #intercept only
+    }else{
+      design2 <- model.matrix(~ .,
+                              model.frame(~ ., as.data.frame(covariates), na.action=na.pass))
+    }
     #refit a standard DLM to a response, using the same arguments as the original fit
     refit_dlm <- function(resp){
       do.call(settings$fit_fn, c(list(formula = resp~cb_dlm+design2,

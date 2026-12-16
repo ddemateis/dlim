@@ -18,6 +18,7 @@ dlim(
   fit_fn = "gam",
   model_type = "nonlinear",
   ID = NULL,
+  modmain = TRUE,
   ...
 )
 }
@@ -47,6 +48,8 @@ dlim(
 \item{model_type}{"linear" for a DLIM with linear interaction (linear modifier basis), "quadratic" for a DLIM with quadratic interaction (quadratic modifier basis), "nonlinear" for a DLIM with non-linear interaction (spline modifier basis)}
 
 \item{ID}{group identifier for random intercept, only supported for penalized models}
+
+\item{modmain}{\code{TRUE} (default) to include a linear main effect of the modifier in the model. \code{FALSE} to leave it out, for example to include a different form of the main effect, such as a natural spline of the modifier, as columns of \code{z} (class "\code{logical}")}
 
 \item{...}{Other arguments to pass to model fitting function}
 }
