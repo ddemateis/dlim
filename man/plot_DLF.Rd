@@ -7,7 +7,7 @@
 plot_DLF(
   new_modifiers,
   mod_fit,
-  mod_name,
+  mod_name = NULL,
   dlm_fit = NULL,
   plot_by,
   exposure_time = NULL,
@@ -22,7 +22,7 @@ plot_DLF(
 
 \item{mod_fit}{DLIM model object (class "\code{dlim}")}
 
-\item{mod_name}{modifier name that follows variable name nomenclature (class "\code{character}")}
+\item{mod_name}{modifier name, used to label the plot. Defaults to "Modifier". Must follow variable name rules when \code{plot_by = "modifier"} (class "\code{character}")}
 
 \item{dlm_fit}{a list containing a \code{crossbasis} object from the \pkg{dlnm} package as the first element and a DLM model object as the second element (class "\code{list}")}
 

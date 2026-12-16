@@ -12,7 +12,7 @@
 #' @importFrom rlang .data
 #' @param new_modifiers a vector of new modifier values for prediction (class "\code{numeric}")
 #' @param mod_fit DLIM model object (class "\code{dlim}")
-#' @param mod_name modifier name that follows variable name nomenclature (class "\code{character}")
+#' @param mod_name modifier name, used to label the plot. Defaults to "Modifier". Must follow variable name rules when \code{plot_by = "modifier"} (class "\code{character}")
 #' @param dlm_fit a list containing a \code{crossbasis} object from the \pkg{dlnm} package as the first element and a DLM model object as the second element (class "\code{list}")
 #' @param plot_by choose to create plots for particular modifier values, "modifier", or particular time points, "time", (class "\code{character}")
 #' @param exposure_time optional vector of exposure-time points if the first time point does not correspond to exposure-time 1. Must have the same length as the number of exposure-time points (class "\code{numeric}")
@@ -22,10 +22,14 @@
 #' @param link_trans back transformation for the estimates (class "\code{character}"). By default it is chosen from the link function of the model: \code{"exp"} for log and logit links, giving rate ratios or odds ratios, and none for the identity link. For other links the estimates stay on the link scale with a warning. Use \code{"identity"} to keep the link scale
 #' @return This function returns a ggplot for point-wise effects isolated by either time points or modifier, including a DLM if specified
 
-plot_DLF <- function(new_modifiers, mod_fit, mod_name, 
+plot_DLF <- function(new_modifiers, mod_fit, mod_name = NULL, 
                      dlm_fit=NULL, plot_by, exposure_time = NULL, 
                      exp_time_unit = "Time", time_pts=NULL,
                      mod_trans = NULL, link_trans = NULL){
+
+  if(is.null(mod_name)){
+    mod_name <- "Modifier"
+  }
 
   #predict DLIM
   model_pred <- predict(object=mod_fit, newdata = new_modifiers, type="DLF")
