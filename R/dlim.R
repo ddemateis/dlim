@@ -45,6 +45,12 @@ dlim <- function(y, x, modifiers, z=NULL, df_m=NULL, df_l,
     stop("Please specify df_m argument, the number of basis functions for the modifier basis.")
   }
   
+  #make sure inputs have the same number of observations
+  n <- NROW(y)
+  if(NROW(x) != n || length(modifiers) != n || (!is.null(z) && NROW(z) != n)){
+    stop("y, x, modifiers, and z must have the same number of observations")
+  }
+  
   #set up design matrix for covariates and/or modifiers
   modifiers <- matrix(modifiers, ncol=1)
   if(!is.null(z)){

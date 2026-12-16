@@ -45,6 +45,17 @@ model_comparison <- function(fit, null = "none", x, B, conf.level = 0.95){
   df_m <- fit$cb$df_m
   model_type <- attr(fit, "model_type")
   y <- fit$fit$model$y
+  
+  #make sure x matches the data used to fit the model, then drop any rows
+  #that were removed from the fit because of missing values
+  x <- as.matrix(x)
+  if(nrow(x) != nrow(fit$cb$cb)){
+    stop("x must be the exposure matrix used to fit the dlim object")
+  }
+  omit <- attr(fit$fit$model, "na.action")
+  if(!is.null(omit)){
+    x <- x[-omit, , drop = FALSE]
+  }
   modifiers <- fit$fit$model$Z[,2]
   if(dim(fit$fit$model$Z)[2]>2){
     z <- fit$fit$model$Z[,3:ncol(fit$fit$model$Z)]
