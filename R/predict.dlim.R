@@ -67,7 +67,7 @@ predict.dlim <- function(object, newdata=NULL, type=c("DLF","CE", "response"), c
   else{
     coefs <- coef(fit)
   }
-  idx <- grep("CB",names(coefs))#includes only cross-basis elements
+  idx <- grep("^CB[0-9]+$",names(coefs))#includes only cross-basis elements
   coef <- matrix(coefs[idx],ncol=1)
 
   #estimate cumulative effects
