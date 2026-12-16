@@ -1,3 +1,7 @@
+# dlim 0.2.2
+
+* `plot_DLF` and `plot_cumulative` now choose the back transformation from the link function of the model when `link_trans` is not given: log and logit links are shown as rate ratios or odds ratios, with the reference line at 1. Use `link_trans = "identity"` to keep the link scale.
+
 # dlim 0.2.1
 
 * The default method for penalization is set to REML.  

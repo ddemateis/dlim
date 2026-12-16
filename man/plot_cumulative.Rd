@@ -24,7 +24,7 @@ plot_cumulative(
 
 \item{mod_trans}{if modifiers are transformed, specify back transformation function (class "\code{character}")}
 
-\item{link_trans}{if family for \code{glm} is not Gaussian, specify back transformation to undo link function (class "\code{character}")}
+\item{link_trans}{back transformation for the estimates (class "\code{character}"). By default it is chosen from the link function of the model: \code{"exp"} for log and logit links, giving rate ratios or odds ratios, and none for the identity link. For other links the estimates stay on the link scale with a warning. Use \code{"identity"} to keep the link scale}
 }
 \value{
 This function returns a ggplot for cumulative effects, including for a DLM if specified

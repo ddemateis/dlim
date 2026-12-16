@@ -11,7 +11,7 @@
 #' @param dlm_fit a list containing a \code{crossbasis} object from the \pkg{dlnm} package as the first element and a DLM model object as the second element (class "\code{list}")
 #' @param mod_name modifier name (character)
 #' @param mod_trans if modifiers are transformed, specify back transformation function (class "\code{character}")
-#' @param link_trans if family for \code{glm} is not Gaussian, specify back transformation to undo link function (class "\code{character}")
+#' @param link_trans back transformation for the estimates (class "\code{character}"). By default it is chosen from the link function of the model: \code{"exp"} for log and logit links, giving rate ratios or odds ratios, and none for the identity link. For other links the estimates stay on the link scale with a warning. Use \code{"identity"} to keep the link scale
 #' @return This function returns a ggplot for cumulative effects, including for a DLM if specified
 
 plot_cumulative <- function(new_modifiers, mod_fit, dlm_fit=NULL, mod_name = NULL, mod_trans = NULL, link_trans = NULL){
@@ -37,7 +37,6 @@ plot_cumulative <- function(new_modifiers, mod_fit, dlm_fit=NULL, mod_name = NUL
   }
 
   #plot
-  ref_line <- 0
   if(is.null(dlm_fit)){
 
     df_cumul <- data.frame(Modifiers = c(new_modifiers),
@@ -45,21 +44,17 @@ plot_cumulative <- function(new_modifiers, mod_fit, dlm_fit=NULL, mod_name = NUL
                            LB = c(model_pred$est_dlim$cumul_LB),
                            UB = c(model_pred$est_dlim$cumul_UB))
 
-    if(is.null(link_trans)){
-      if(mod_fit$fit$family$family!="gaussian"){
-        warning("Family is not Gaussian. Use the link_trans argument to transform estimate.")
-      }
-    }else{
-      ref_line <- do.call(link_trans, list(0))
-      df_cumul[,2:4] <- do.call(link_trans,list(df_cumul[,2:4]))
-    }
+    #back transform estimates, chosen from the link function unless link_trans is given
+    tr <- link_transform(mod_fit, link_trans)
+    ref_line <- tr$ref
+    df_cumul[,2:4] <- tr$fun(df_cumul[,2:4])
 
     ggplot(df_cumul, aes(x=.data$Modifiers,y=.data$Cumul_Effect)) +
-      geom_hline(yintercept = 0) +
+      geom_hline(yintercept = ref_line) +
       geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB), alpha=0.5 , fill = "grey70")+
       geom_line()+
       xlab(ifelse(is.null(mod_name), "Modifier", mod_name)) +
-      ylab("Cumulative Effect") +
+      ylab(paste("Cumulative", tr$label)) +
       theme_classic() +
       scale_fill_viridis(discrete=TRUE) +
       scale_color_viridis(discrete=TRUE)
@@ -78,21 +73,17 @@ plot_cumulative <- function(new_modifiers, mod_fit, dlm_fit=NULL, mod_name = NUL
                            Model = factor(c(rep(model_name, length(new_modifiers)), rep("DLM", length(new_modifiers))), levels = c(model_name,"DLM"))
     )
 
-    if(is.null(link_trans)){
-      if(mod_fit$fit$family$family!="gaussian"){
-        warning("Family is not Gaussian. Use the link_trans argument to transform estimate.")
-      }
-    }else{
-      ref_line <- do.call(link_trans, list(0))
-      df_cumul[,2:4] <- do.call(link_trans,list(df_cumul[,2:4]))
-    }
+    #back transform estimates, chosen from the link function unless link_trans is given
+    tr <- link_transform(mod_fit, link_trans)
+    ref_line <- tr$ref
+    df_cumul[,2:4] <- tr$fun(df_cumul[,2:4])
 
     ggplot(df_cumul, aes(x=.data$Modifiers,y=.data$Cumul_Effect, color=.data$Model, fill=.data$Model)) +
       geom_hline(yintercept = ref_line) +
       geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB), alpha=0.2, color=NA)+
       geom_line()+
       xlab(ifelse(is.null(mod_name), "Modifier", mod_name)) +
-      ylab("Cumulative Effect") +
+      ylab(paste("Cumulative", tr$label)) +
       theme_classic() +
       scale_fill_viridis(discrete=TRUE, begin = 0.6, end = 0) +
       scale_color_viridis(discrete=TRUE, begin = 0.6, end = 0)

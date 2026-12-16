@@ -19,7 +19,7 @@
 #' @param exp_time_unit option to provide the unit for the exposure time points, e.g., "month" or "week". Only used with \code{plot_by = "time"} for labeling cross-sections (class "\code{character}")
 #' @param time_pts a subset of exposure-time points if \code{plot_by = "time"}. Must be a subset of exposure_time points (class "\code{numeric}")
 #' @param mod_trans if modifiers are transformed, specify back transformation function (class "\code{character}")
-#' @param link_trans if family for \code{glm} is not Gaussian, specify back transformation to undo link function (class "\code{character}")
+#' @param link_trans back transformation for the estimates (class "\code{character}"). By default it is chosen from the link function of the model: \code{"exp"} for log and logit links, giving rate ratios or odds ratios, and none for the identity link. For other links the estimates stay on the link scale with a warning. Use \code{"identity"} to keep the link scale
 #' @return This function returns a ggplot for point-wise effects isolated by either time points or modifier, including a DLM if specified
 
 plot_DLF <- function(new_modifiers, mod_fit, mod_name, 
@@ -103,10 +103,6 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
   #get number of modifier values
   m <- length(new_modifiers)
 
-  #reference line
-  ref_line <- 0
-
-
   if(!is.null(dlm_fit)){ #DLM and DLIM
     model_type <- attr(mod_fit, "model_type")
     if(model_type=="nonlinear"){
@@ -122,14 +118,10 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
                            Model = factor(c(rep(model_name, length(df$Modifiers)), rep("DLM", length(df$Modifiers))))
     )
 
-    if(is.null(link_trans)){
-      if(mod_fit$fit$family$family!="gaussian"){
-        warning("Family is not Gaussian. Use the link_trans argument to transform estimate.")
-      }
-    }else{
-      ref_line <- do.call(link_trans, list(0))
-      df_time_pts[,3:5] <- do.call(link_trans,list(df_time_pts[,3:5]))
-    }
+    #back transform estimates, chosen from the link function unless link_trans is given
+    tr <- link_transform(mod_fit, link_trans)
+    ref_line <- tr$ref
+    df_time_pts[,3:5] <- tr$fun(df_time_pts[,3:5])
 
     if(plot_by=="modifier"){
 
@@ -140,7 +132,7 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
         geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB), alpha=0.2, color=NA)+
         geom_line()+
         xlab("Time") +
-        ylab("Effect") +
+        ylab(tr$label) +
         theme_classic() +
         scale_fill_viridis(discrete=TRUE, begin = 0.6, end = 0) +
         scale_color_viridis(discrete=TRUE, begin = 0.6, end = 0)
@@ -153,7 +145,7 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
         geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB),alpha=0.2, color=NA)+
         geom_line()+
         xlab(ifelse(is.null(mod_name), "Modifier", mod_name)) +
-        ylab("Effect") +
+        ylab(tr$label) +
         theme_classic() +
         scale_fill_viridis(discrete=TRUE, begin = 0.6, end = 0) +
         scale_color_viridis(discrete=TRUE, begin = 0.6, end = 0)
@@ -167,14 +159,10 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
                            LB = c(df$LB),
                            UB = c(df$UB))
 
-    if(is.null(link_trans)){
-      if(mod_fit$fit$family$family!="gaussian"){
-        warning("Family is not Gaussian. Use the link_trans argument to transform estimate.")
-      }
-    }else{
-      ref_line <- do.call(link_trans, list(0))
-      df_time_pts[,3:5] <- do.call(link_trans,list(df_time_pts[,3:5]))
-    }
+    #back transform estimates, chosen from the link function unless link_trans is given
+    tr <- link_transform(mod_fit, link_trans)
+    ref_line <- tr$ref
+    df_time_pts[,3:5] <- tr$fun(df_time_pts[,3:5])
 
     if(plot_by=="modifier"){
       colnames(df_time_pts)[which(colnames(df_time_pts)=="Modifiers")] <- mod_name
@@ -184,18 +172,18 @@ plot_DLF <- function(new_modifiers, mod_fit, mod_name,
         geom_line()+
         facet_wrap(mod_name, ncol = 3, labeller = label_both) +
         xlab("Time") +
-        ylab("Effect") +
+        ylab(tr$label) +
         theme_classic() +
         scale_fill_viridis(discrete=TRUE, begin = 0.6, end = 0) +
         scale_color_viridis(discrete=TRUE, begin = 0.6, end = 0)
     }else if(plot_by=="time"){
       ggplot(df_time_pts, aes(x=.data$Modifiers,y=.data$Effect)) +
-        geom_hline(yintercept = 0)+
+        geom_hline(yintercept = ref_line)+
         geom_ribbon(aes(ymin=.data$LB, ymax=.data$UB),alpha=0.5, color=NA)+
         geom_line()+
         facet_wrap(vars(.data$Time), ncol = 3, labeller = label_both) +
         xlab(ifelse(is.null(mod_name), "Modifier", mod_name)) +
-        ylab("Effect") +
+        ylab(tr$label) +
         theme_classic() +
         scale_fill_viridis(discrete=TRUE, begin = 0.6, end = 0) +
         scale_color_viridis(discrete=TRUE, begin = 0.6, end = 0)
