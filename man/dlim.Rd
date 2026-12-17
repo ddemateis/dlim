@@ -67,15 +67,15 @@ Fit distributed lag interaction model
 \examples{
 library(dlim)
 data("ex_data")
-dlim_fit <- dlim(y = ex_data$y, 
-                 x = ex_data$exposure, 
-                 modifier = ex_data$modifier, 
-                 z = ex_data$z, 
-                 df_m = 10, 
-                 df_l = 10)
-dlim_pred <- predict(dlim_fit, 
-                     newdata = 0.5, 
-                     type="CE")
+dlim_fit <- dlim(
+  y = ex_data$y,
+  x = ex_data$exposure,
+  modifier = ex_data$modifier,
+  z = ex_data$z,
+  df_m = 10,
+  df_l = 10
+)
+dlim_pred <- predict(dlim_fit, newdata = 0.5, type = "CE")
 }
 \seealso{
 Type \code{vignette('dlimOverview')} for a detailed description.

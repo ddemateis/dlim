@@ -20,7 +20,6 @@ Description: Collection of functions for fitting and interpreting distributed la
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.2
 Imports: 
   dlnm,
   ggplot2,
@@ -39,3 +38,4 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1
