@@ -3,7 +3,7 @@
 #' @seealso \link[dlim]{sim_dlim}
 #' @seealso Type \code{vignette('dlimOverview')} for a detailed description.
 #' @export
-#' @import tsModel 
+#' @import tsModel
 #' @importFrom stats sd
 #' @importFrom stats rnorm
 #' @param x a time series vector of length \code{n} or matrix of lagged exposures for \code{n} individuals (class "\code{numeric}", "\code{matrix}")
@@ -24,53 +24,62 @@
 #' \item{Z}{covariates (class "\code{matrix}")}
 #' \item{gammas}{true coefficients for the covariates (class "\code{numeric}")}
 
-
-
-sim_data <- function(x, L=NULL, modifiers, noise=1, type=2, SNR, ncovariates=0, gamma=1){
-
+sim_data <- function(
+  x,
+  L = NULL,
+  modifiers,
+  noise = 1,
+  type = 2,
+  SNR,
+  ncovariates = 0,
+  gamma = 1
+) {
   #create lagged structure
-  if(is.vector(x)){
-    X <- Lag(x,0:L)[-c(1:L),]
+  if (is.vector(x)) {
+    X <- Lag(x, 0:L)[-c(1:L), ]
     modifiers <- modifiers[-c(1:L)]
-  }else{
-    L <- ncol(x)-1
+  } else {
+    L <- ncol(x) - 1
     X <- x
     modifiers <- modifiers
   }
 
   #Create Betas
-  betas <- sim_dlf(L,modifiers,type)
+  betas <- sim_dlf(L, modifiers, type)
   betas_cumul <- colSums(betas)
 
-  y_mean <- colSums(t(X)*betas)
+  y_mean <- colSums(t(X) * betas)
 
   #if SNR is provided, but noise is not, reset noise to the SD based on data
   #if SNR is not provided, noise must be provided (default to noise of 1)
-  if(!missing(SNR)){
-    noise <- sd(y_mean)/SNR
+  if (!missing(SNR)) {
+    noise <- sd(y_mean) / SNR
   }
 
   #Create gammas and covariates
-  if(ncovariates!=0){
-    gammas <- c(gamma,matrix(rnorm(ncovariates),ncol=1))
-    Z <- matrix(rnorm(length(modifiers)*(ncovariates)), ncol = ncovariates)
-    mod_Z <- cbind(modifiers,Z)
-    y <- y_mean + mod_Z%*%gammas + rnorm(length(y_mean),0,noise)
-  }else{
+  if (ncovariates != 0) {
+    gammas <- c(gamma, matrix(rnorm(ncovariates), ncol = 1))
+    Z <- matrix(rnorm(length(modifiers) * (ncovariates)), ncol = ncovariates)
+    mod_Z <- cbind(modifiers, Z)
+    y <- y_mean + mod_Z %*% gammas + rnorm(length(y_mean), 0, noise)
+  } else {
     Z <- NULL
     gammas <- gamma
-    y <- y_mean + matrix(modifiers,ncol=1)*gammas + rnorm(length(y_mean),0,noise)
+    y <- y_mean +
+      matrix(modifiers, ncol = 1) * gammas +
+      rnorm(length(y_mean), 0, noise)
   }
 
-
-  result <- list(x=X,
-                 L=L,
-                 modifiers=modifiers,
-                 y=y,
-                 betas=betas,
-                 betas_cumul=betas_cumul,
-                 Z = Z,
-                 gammas = gammas)
+  result <- list(
+    x = X,
+    L = L,
+    modifiers = modifiers,
+    y = y,
+    betas = betas,
+    betas_cumul = betas_cumul,
+    Z = Z,
+    gammas = gammas
+  )
 
   return(result)
 }

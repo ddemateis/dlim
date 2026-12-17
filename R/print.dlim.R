@@ -6,10 +6,9 @@
 #' @param ... further arguments passed to or from other methods
 #' @return This function returns information about an object of class \code{dlim}
 
-print.dlim <- function(x, ...){
-
+print.dlim <- function(x, ...) {
   #check that object is class dlim
-  if(!inherits(x,"dlim")){
+  if (!inherits(x, "dlim")) {
     stop("Object not of class dlim")
   }
 
@@ -19,19 +18,13 @@ print.dlim <- function(x, ...){
 
   print(x$call)
 
-  cat("Modifier basis degrees of freedom:", x$cb$df_m,
-      "\n")
+  cat("Modifier basis degrees of freedom:", x$cb$df_m, "\n")
 
-  cat("Exposure time basis degrees of freedom:", x$cb$df_l,
-      "\n \n")
+  cat("Exposure time basis degrees of freedom:", x$cb$df_l, "\n \n")
 
-  cat("Number of exposure time points:", x$cb$L+1,
-      "\n \n")
+  cat("Number of exposure time points:", x$cb$L + 1, "\n \n")
 
-  cat("Penalization:", ifelse(is.null(x$cb$Slist),"No", "Yes"),
-      "\n \n")
+  cat("Penalization:", ifelse(is.null(x$cb$Slist), "No", "Yes"), "\n \n")
 
   cat("n =", length(x$modifiers), "\n")
-
-
 }
